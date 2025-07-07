@@ -1,0 +1,98 @@
+macOS
+
+.DS_Store
+
+Windows
+
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+Node.js / React / Vite
+
+node_modules/
+dist/
+build/
+.vite/
+.cache/
+coverage/
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+.env
+.env.*.local
+!.env.example
+
+Front-end tooling
+
+.eslintcache
+.sass-cache
+.idea/
+.vscode/
+
+ASP.NET / .NET
+
+Build outputs
+
+bin/
+obj/
+out/
+
+Visual Studio
+
+.vs/
+
+Rider / ReSharper
+
+.ReSharper*/
+_ReSharper/
+*.DotSettings.user
+
+User-specific files
+
+*.user
+*.suo
+*.sln.docstates
+
+NuGet
+
+*.nupkg
+packages/
+**/packages.config
+
+dotnet tools local (keep the folder itself)
+
+!.dotnet/tools
+
+Logs
+
+action_logs/
+*.log
+
+Temporary files
+
+_Temporary/
+
+Configuration (keep generic appsettings.json)
+
+appsettings.*.json
+!appsettings.json
+secrets.json
+
+Archives / compressed
+
+*.zip
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+
+Misc
+
+*.pid
+*.pid.lock

@@ -1,0 +1,28 @@
+name: digitaltwin
+
+services:
+    
+  dt.mysql:
+    image: mysql:8.0.32
+    container_name: dt.mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: "root"
+    restart: always
+    ports:
+      - "3300:3306"
+    volumes:
+      - mysqldt_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - dt_network
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      
+volumes:
+  mysqldt_data:
+    driver: local
+networks:
+    dt_network:
