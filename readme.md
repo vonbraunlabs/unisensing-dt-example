@@ -3,13 +3,14 @@
 ![Frontend Demo lista](./docs/dt_lista.png)
 ![Frontend Demo envia](./docs/dt_send.png)
 ![Frontend Demo start](./docs/dt_start.png)
+
 ---
 
 ## ℹ️ Sobre
 Exemplo de código para um Provedor de Infraestrutura implementar um Digital Twin.
 
 Este repositório contém o código-fonte de 2 (dois) componentes:
-- **VBL.DigitalTwin - backend** - Recebe o evento do front e e comunica com a plataforma AI2
+- **VBL.DigitalTwin - backend** - Recebe o evento do front e comunica com a plataforma AI2
 - **Digital Twin UI - frontend** – Recebe o evento e envia para o backend, e exibe a relação dos eventos e seus hashes.
 
 ---
@@ -43,6 +44,7 @@ Este repositório contém o código-fonte de 2 (dois) componentes:
    npm install
    npm run dev
    ```
+(Crie um arquivo .env na raiz do projeto do front e coloque a variável VITE_API_URL=https://localhost:5006/api/v1)
 
 ---
 
