@@ -52,7 +52,7 @@ public static class EventsEndpoint
             return ev is null
                 ? Results.NotFound()
                 : Results.Ok(JsonDocument.Parse(ev.OriginalPayload).RootElement);
-        });
+        }).RequireAuthorization();
         
         group.MapGet("/", async (
             [FromQuery] int page,
