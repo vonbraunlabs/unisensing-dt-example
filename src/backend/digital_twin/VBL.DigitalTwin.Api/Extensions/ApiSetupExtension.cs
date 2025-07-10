@@ -14,6 +14,7 @@ public static class ApiSetupExtension
 
         services.AddCoreDependencies(configuration);
         services.AddCorsSetup();
+        services.AddAuthSetup(configuration);
     }
 
     public static void UseApiSetup(this WebApplication app)
@@ -26,7 +27,9 @@ public static class ApiSetupExtension
         }
         
         app.UseCorsSetup();
+        app.UseAuthSetup();
         //app.UseHttpsRedirection();
+        app.MapAuthEndpoints();
         app.MapEndpoints();
     }
 }
