@@ -1,0 +1,64 @@
+﻿name: vbldt
+
+services:
+
+  vbl.mysql:
+    image: mysql:8.0.32
+    container_name: vbl.mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: "root"
+      MYSQL_DATABASE: "digitaltwindb"
+    restart: always
+    ports:
+      - "3300:3306"
+    volumes:
+      - vbldt_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    networks:
+      - vbldt_network
+
+  vbl.digitaltwin.api:
+    container_name: vbl.digitaltwin.api
+    build:
+      context: ../../../../                # ajuste conforme a raiz do repo
+      dockerfile: src/backend/digital_twin/VBL.DigitalTwin.Api/Dockerfile
+
+    depends_on:
+      vbl.mysql:
+        condition: service_healthy
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ASPNETCORE_URLS: "http://+:8080"
+
+      # Connection String (ajustada para apontar ao MySQL container)
+      ConnectionStrings__DefaultConnection: "server=vbl.mysql;port=3306;user id=root;password=root;database=digitaltwindb"
+
+      # RemoteServices
+      RemoteServices__EventUrl: "https://host.docker.internal:5001/events/api/v1/Events"
+      RemoteServices__TokenEndpoint: "https://host.docker.internal:5001/auth/realms/unisensing/protocol/openid-connect/token"
+      RemoteServices__ClientId: "spplacas"
+      RemoteServices__ClientSecret: "BdcsiJ6JBV6dYbpcDqiZbcBgVIVqiOIg"
+
+      # Logging
+      Logging__LogLevel__Default: "Information"
+      Logging__LogLevel__Microsoft.AspNetCore: "Warning"
+
+    ports:
+      - "8082:8080"
+
+    restart: unless-stopped
+    networks:
+      - vbldt_network
+
+volumes:
+  vbldt_data:
+
+networks:
+  vbldt_network:
