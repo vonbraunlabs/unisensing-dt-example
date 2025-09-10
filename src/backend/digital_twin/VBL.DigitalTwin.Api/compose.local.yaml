@@ -1,0 +1,32 @@
+﻿name: vbldt
+
+services:
+
+  vbl.mysql:
+    image: mysql:8.0.32
+    container_name: vbl.mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: "root"
+      MYSQL_DATABASE: "digitaltwindb"
+    restart: always
+    ports:
+      - "3300:3306"
+    volumes:
+      - vbldt_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    networks:
+      - vbldt_network
+
+  
+
+volumes:
+  vbldt_data:
+
+networks:
+  vbldt_network:

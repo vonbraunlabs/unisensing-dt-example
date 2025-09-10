@@ -41,10 +41,10 @@ services:
       ConnectionStrings__DefaultConnection: "server=vbl.mysql;port=3306;user id=root;password=root;database=digitaltwindb"
 
       # RemoteServices
-      RemoteServices__EventUrl: "https://host.docker.internal:5001/events/api/v1/Events"
+      RemoteServices__EventUrl: "http://host.docker.internal:5000/events/api/v1/Events"
       RemoteServices__TokenEndpoint: "https://host.docker.internal:5001/auth/realms/unisensing/protocol/openid-connect/token"
-      RemoteServices__ClientId: "spplacas"
-      RemoteServices__ClientSecret: "BdcsiJ6JBV6dYbpcDqiZbcBgVIVqiOIg"
+      RemoteServices__ClientId: "****"
+      RemoteServices__ClientSecret: "*****"
 
       # Logging
       Logging__LogLevel__Default: "Information"
