@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VBL.DigitalTwin.Api.Data;
@@ -14,7 +16,11 @@ public static class EventsEndpoint
     public static void MapEventEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/v1/events")
-            .WithTags("Events");
+            .WithTags("Events")
+            .RequireAuthorization(new AuthorizeAttribute
+            {
+                AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme + ",ApiKey"
+            });
 
         group.MapPost("/", async (
             [FromBody] JsonElement payload,
@@ -39,10 +45,12 @@ public static class EventsEndpoint
             }
             catch (EventApiUnavailableException ex)
             {
-                logger.LogWarning(ex, "API externa indisponível ao tentar enviar evento. Payload: {Payload}", payload.GetRawText());
+                logger.LogWarning(ex, "API externa indisponível ao tentar enviar evento. Payload: {Payload}",
+                    payload.GetRawText());
                 return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
             }
         });
+
 
         group.MapGet("/{id}", async (
             string id,
@@ -52,7 +60,7 @@ public static class EventsEndpoint
             return ev is null
                 ? Results.NotFound()
                 : Results.Ok(JsonDocument.Parse(ev.OriginalPayload).RootElement);
-        }).RequireAuthorization();
+        });
         
         group.MapGet("/", async (
             [FromQuery] int page,

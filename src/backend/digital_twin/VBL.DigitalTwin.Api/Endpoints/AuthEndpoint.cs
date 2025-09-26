@@ -15,8 +15,11 @@ public static class AuthEndpoint
 
         group.MapPost("/login", ([FromBody] LoginModel request, IConfiguration config) =>
         {
-            //TODO
-            if (request.UserName != "admin" || request.Password != "admin")
+            var credentialsSettings = config.GetSection("AuthCredentials");
+            var validUsername = credentialsSettings["Username"];
+            var validPassword = credentialsSettings["Password"];
+            
+            if (request.UserName != validUsername || request.Password != validPassword)
             {
                 return Results.Unauthorized();
             }

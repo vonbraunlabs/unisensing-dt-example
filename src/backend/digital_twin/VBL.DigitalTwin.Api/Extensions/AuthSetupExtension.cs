@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication;
+
 namespace VBL.DigitalTwin.Api.Extensions;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -24,8 +26,16 @@ public static class AuthSetupExtension
                 ValidAudience = jwtSettings["Audience"],
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings["Key"]))
             };
+        }).AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>("ApiKey", null);;
+        
+        services.AddAuthorization(options =>
+        {
+            options.AddPolicy("ApiKeyPolicy", policy =>
+            {
+                policy.AddAuthenticationSchemes("ApiKey");
+                policy.RequireAuthenticatedUser();
+            });
         });
-        services.AddAuthorization();
     }
     
     public static void UseAuthSetup(this WebApplication app)
