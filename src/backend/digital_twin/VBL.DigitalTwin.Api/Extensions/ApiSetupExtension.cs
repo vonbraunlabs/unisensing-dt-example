@@ -19,6 +19,9 @@ public static class ApiSetupExtension
 
     public static void UseApiSetup(this WebApplication app)
     {
+        // Middleware de tratamento global
+        app.UseMiddleware<ExceptionHandlingMiddleware>();
+        
         if (app.Environment.IsDevelopment())
         {
             app.UseSwagger();

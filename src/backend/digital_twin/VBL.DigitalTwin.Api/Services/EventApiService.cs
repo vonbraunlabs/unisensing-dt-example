@@ -11,43 +11,66 @@ public class EventApiService(HttpClient httpClient, IConfiguration config, IOpti
 {
     private readonly RemoteServicesOptions _remoteServicesOptions = options.Value;
     public async Task<string> SendEventAsync(object payload)
+{
+    var accessToken = await GetAccessTokenAsync();
+
+    var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+
+    var request = new HttpRequestMessage(HttpMethod.Post, _remoteServicesOptions.EventUrl)
     {
-        var accessToken = await GetAccessTokenAsync();
+        Content = content
+    };
 
-        var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-        //var uri = "";
+    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
-        var request = new HttpRequestMessage(HttpMethod.Post, _remoteServicesOptions.EventUrl)
+    try
+    {
+        var response = await httpClient.SendAsync(request);
+
+        // Se a resposta NÃO for sucesso
+        if (!response.IsSuccessStatusCode)
         {
-            Content = content
-        };
+            var errorBody = await response.Content.ReadAsStringAsync();
 
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            try
+            {
+                var apiError = JsonSerializer.Deserialize<ApiErrorResponse>(errorBody, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
 
-        try
-        {
-            var response = await httpClient.SendAsync(request);
-            response.EnsureSuccessStatusCode();
-
-            await using var stream = await response.Content.ReadAsStreamAsync();
-
-            var options = new JsonSerializerOptions();
-            options.PropertyNameCaseInsensitive = true;
-
-            var eventResponse = await JsonSerializer.DeserializeAsync<EventResponse>(stream, options)
-                                ?? throw new InvalidDataException("Resposta vazia");
-
-            return eventResponse.Id;
+                // lança exceção customizada para propagar o erro detalhado
+                throw new EventApiBadRequestException(
+                    apiError?.Title ?? "Erro ao enviar evento",
+                    apiError?.Detail ?? errorBody,
+                    (int)response.StatusCode
+                );
+            }
+            catch (JsonException)
+            {
+                // se não conseguir deserializar, repassa o conteúdo cru
+                throw new EventApiBadRequestException("Erro desconhecido", errorBody, (int)response.StatusCode);
+            }
         }
-        catch (HttpRequestException ex)
-        {
-            throw new EventApiUnavailableException("API de destino está indisponível.", ex);
-        }
-        catch (TaskCanceledException ex)
-        {
-            throw new EventApiUnavailableException("A requisição para a API de destino expirou.", ex);
-        }
+
+        await using var stream = await response.Content.ReadAsStreamAsync();
+
+        var eventResponse = await JsonSerializer.DeserializeAsync<EventResponse>(
+            stream,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+        ) ?? throw new InvalidDataException("Resposta vazia");
+
+        return eventResponse.Id;
     }
+    catch (HttpRequestException ex)
+    {
+        throw new EventApiUnavailableException("API de destino está indisponível.", ex);
+    }
+    catch (TaskCanceledException ex)
+    {
+        throw new EventApiUnavailableException("A requisição para a API de destino expirou.", ex);
+    }
+}
     
     private async Task<string> GetAccessTokenAsync()
     {
