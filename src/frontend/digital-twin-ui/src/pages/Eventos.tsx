@@ -24,6 +24,8 @@ export default function Eventos() {
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
     const [loading, setLoading] = useState(false);
+    const apiKey = import.meta.env.VITE_API_KEY as string | undefined;
+    const apiSecret = import.meta.env.VITE_API_SECRET as string | undefined;
 
     const fetchEventos = async () => {
         setLoading(true);
@@ -32,7 +34,11 @@ export default function Eventos() {
             if (startDate) params.startDate = startDate;
             if (endDate) params.endDate = endDate;
 
-            const res = await api.get<PagedResult<Evento>>("/events", { params });
+            const headers: Record<string, string> = {};
+            if (apiKey) headers["x-api-key"] = apiKey;
+            if (apiSecret) headers["x-api-secret"] = apiSecret;
+
+            const res = await api.get<PagedResult<Evento>>("/events", { params, headers });
             setEventos(res.data.items);
             setTotalCount(res.data.totalCount);
         } finally {
